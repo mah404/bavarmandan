@@ -211,9 +211,11 @@ export const FeaturesSection = () => {
     collection: "dine-fetri",
     collectionTitle: "دین فطری",
   };
+  const catalogLatest = catalog?.latest || [];
   const latest5 = [
+    ...catalogLatest.slice(0, 2),
     dineFetriLatest,
-    ...(catalog?.latest || []),
+    ...catalogLatest.slice(2),
   ].slice(0, 5);
   const { goTo } = useSheetNav();
 
@@ -270,7 +272,6 @@ export const FeaturesSection = () => {
                       {series ? <span className="lt-series">{series}</span> : null}
                       <span className="lt-session">
                         {session}
-                        {index === 0 ? <span className="lt-new">تازه</span> : null}
                       </span>
                     </span>
                     <span className="lt-play" aria-hidden="true">
