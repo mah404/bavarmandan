@@ -58,7 +58,7 @@ type DineFetriSession = {
   audios: Array<{ id: string; title: string; url: string }>;
 };
 
-const DINE_FETRI_CACHE_KEY = "bavarmandan-dine-fetri-v1";
+const DINE_FETRI_CACHE_KEY = "bavarmandan-dine-fetri-v2";
 
 function hasValidDineFetriAudio(sessions: DineFetriSession[]) {
   const expires = sessions
@@ -149,6 +149,7 @@ export const BenefitAkhlaq = () => {
     };
   });
   const isLoading = loading || catalogLoading;
+  const nextDineFetriSessionNumber = dineFetriSessions.length + 1;
 
   useEffect(() => {
     if (!open) return;
@@ -625,6 +626,20 @@ export const BenefitAkhlaq = () => {
                           </SessionRow>
                         );
                       })}
+                      {dineFetriSessions.length > 0 ? (
+                        <SessionRow
+                          id={`audio-akhlagh-fitri-${nextDineFetriSessionNumber}`}
+                          value={`audio-akhlagh-fitri-${nextDineFetriSessionNumber}`}
+                          node={toPersianDigits(nextDineFetriSessionNumber)}
+                          title={`جلسه ${persianOrdinal(nextDineFetriSessionNumber)}`}
+                          multi
+                          soon
+                        >
+                          <p className="py-4 text-center text-lg font-semibold text-muted-foreground">
+                            به زودی
+                          </p>
+                        </SessionRow>
+                      ) : null}
                     </SessionList>
                   )}
                 </AccordionContent>

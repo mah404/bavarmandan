@@ -4,7 +4,7 @@ const COURSE_URL =
   "https://dinefetri.com/wp-json/wp/v2/product?slug=dinefetri-omoomi&_fields=content";
 const AUDIO_HOST = "dl.dinefetri.com";
 const AUDIO_PATH = "/dl/DineFetri26Jalase/";
-const PUBLISHED_SESSION_COUNT = 1;
+const PUBLISHED_SESSION_COUNT = 2;
 
 const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
 

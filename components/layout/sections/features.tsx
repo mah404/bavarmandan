@@ -44,7 +44,10 @@ function latestTitle(item: LatestCatalogItem, fallbackIndex: number) {
   }
 
   if (item.section === "aghayed" && item.collection === "dine-fetri") {
-    return toPersianDigits(`دین فطری - مقدمه - ${title}`);
+    const subtitle = Array.isArray(item.subtitle)
+      ? item.subtitle.join(" · ")
+      : item.subtitle;
+    return toPersianDigits(["دین فطری", subtitle, title].filter(Boolean).join(" - "));
   }
 
   return toPersianDigits([item.collectionTitle || item.collection, title]
@@ -126,7 +129,7 @@ function latestTarget(
     return {
       sheetId: "akhlagh",
       accordionValue: "fitri-religion",
-      itemDomId: "audio-akhlagh-fitri-1",
+      itemDomId: `audio-akhlagh-fitri-${item.id || order}`,
     };
   }
 
@@ -203,19 +206,18 @@ function splitLatestTitle(text: string) {
 export const FeaturesSection = () => {
   const { catalog, loading, error, load } = useAudioCatalog();
   const dineFetriLatest: LatestCatalogItem = {
-    id: "1",
-    key: "dine-fetri-session-1",
-    title: "جلسه اول",
-    subtitle: "مقدمه",
+    id: "2",
+    key: "dine-fetri-session-2",
+    title: "جلسه دوم",
+    subtitle: "عظمت هستی",
     section: "aghayed",
     collection: "dine-fetri",
     collectionTitle: "دین فطری",
   };
   const catalogLatest = catalog?.latest || [];
   const latest5 = [
-    ...catalogLatest.slice(0, 2),
     dineFetriLatest,
-    ...catalogLatest.slice(2),
+    ...catalogLatest,
   ].slice(0, 5);
   const { goTo } = useSheetNav();
 

@@ -135,6 +135,7 @@ export function SessionRow({
   node,
   title,
   playing,
+  soon = false,
   className,
   children,
 }: {
@@ -144,12 +145,19 @@ export function SessionRow({
   node: string;
   title: ReactNode;
   playing?: "" | undefined;
+  soon?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   if (multi) {
     return (
-      <AccordionItem id={id} value={value} className={cn("sd-item scroll-mt-24", className)} data-playing={playing}>
+      <AccordionItem
+        id={id}
+        value={value}
+        className={cn("sd-item scroll-mt-24", className)}
+        data-playing={playing}
+        data-soon={soon ? "" : undefined}
+      >
         <span className="sd-node" aria-hidden="true">
           {node}
         </span>
@@ -163,7 +171,12 @@ export function SessionRow({
     );
   }
   return (
-    <MotionItem id={id} className={cn("sd-item sd-motion scroll-mt-24", className)} data-playing={playing}>
+    <MotionItem
+      id={id}
+      className={cn("sd-item sd-motion scroll-mt-24", className)}
+      data-playing={playing}
+      data-soon={soon ? "" : undefined}
+    >
       <div className="sd-card sd-plain">
         <div className="mb-2 text-center font-semibold text-primary">{title}</div>
         {children}
