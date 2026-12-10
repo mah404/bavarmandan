@@ -64,6 +64,8 @@ type EnfaghSession = {
   subtitle: string | null;
   audioUrl: string | null;
   pdfUrl: string | null;
+  lessonStart: string | null;
+  lessonEnd: string | null;
 };
 
 const DINE_FETRI_CACHE_KEY = "bavarmandan-dine-fetri-v2";
@@ -88,6 +90,7 @@ export const BenefitAkhlaq = () => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [accordionValue, setAccordionValue] = useState<string | undefined>();
+  const [quranConceptValue, setQuranConceptValue] = useState<string | undefined>();
   const [openBeliefSession, setOpenBeliefSession] = useState<string | null>(
     null
   );
@@ -254,6 +257,9 @@ export const BenefitAkhlaq = () => {
     if (target.itemDomId) {
       const itemDomId = target.itemDomId;
       setOpenTopicSessions((prev) => (prev.includes(itemDomId) ? prev : [...prev, itemDomId]));
+      if (itemDomId.startsWith("audio-akhlagh-enfagh-")) {
+        setQuranConceptValue("quran-conceptual-world-infaq");
+      }
       // a «باورداشت» session is a row of its own: open it
       const belief = itemDomId.match(/^audio-akhlagh-belief-(\d+)$/);
       if (belief) setOpenBeliefSession(`belief-session-${belief[1]}`);
@@ -580,6 +586,8 @@ export const BenefitAkhlaq = () => {
                   <Accordion
                     type="single"
                     collapsible
+                    value={quranConceptValue}
+                    onValueChange={setQuranConceptValue}
                     className="sd-stack"
                     dir="rtl"
                   >
@@ -610,10 +618,9 @@ export const BenefitAkhlaq = () => {
                               const itemId = `audio-akhlagh-enfagh-${session.id}`;
                               const displayTitle = toPersianDigits(session.title);
                               const subjectStart = displayTitle.indexOf(" انفاق");
-                              const sessionLabel =
-                                subjectStart > 0 ? displayTitle.slice(0, subjectStart) : displayTitle;
                               const sessionSubject =
                                 subjectStart > 0 ? displayTitle.slice(subjectStart + 1) : "";
+                              const lessonSegment = resolveLessonSegment(session);
 
                               return (
                                 <SessionRow
@@ -623,14 +630,9 @@ export const BenefitAkhlaq = () => {
                                   value={itemId}
                                   node={toPersianDigits(index + 1)}
                                   title={
-                                    sessionSubject ? (
-                                      <>
-                                        <span className="text-foreground">{sessionLabel}</span>{" "}
-                                        <span className="text-primary">{sessionSubject}</span>
-                                      </>
-                                    ) : (
-                                      <span className="text-foreground">{sessionLabel}</span>
-                                    )
+                                    <span className="text-primary">
+                                      {sessionSubject || displayTitle}
+                                    </span>
                                   }
                                   playing={playingAttr(current, isPlaying, itemId)}
                                 >
@@ -657,6 +659,8 @@ export const BenefitAkhlaq = () => {
                                                 title: session.title,
                                                 url: session.audioUrl as string,
                                                 description: "انفاق",
+                                                lessonStart: lessonSegment?.start ?? null,
+                                                lessonEnd: lessonSegment?.end ?? null,
                                                 segmentMode: "full",
                                                 navTarget: {
                                                   sheetId: "akhlagh",
@@ -692,18 +696,6 @@ export const BenefitAkhlaq = () => {
                                 </SessionRow>
                               );
                             })}
-                            <SessionRow
-                              id={`audio-akhlagh-enfagh-soon-${enfaghSessions.length + 1}`}
-                              value={`audio-akhlagh-enfagh-soon-${enfaghSessions.length + 1}`}
-                              node={toPersianDigits(enfaghSessions.length + 1)}
-                              title={`جلسه ${persianOrdinal(enfaghSessions.length + 1)}`}
-                              multi
-                              soon
-                            >
-                              <p className="py-4 text-center text-lg font-semibold text-muted-foreground">
-                                به زودی
-                              </p>
-                            </SessionRow>
                           </SessionList>
                         )}
                       </AccordionContent>

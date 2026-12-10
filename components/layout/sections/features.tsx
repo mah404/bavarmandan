@@ -50,6 +50,12 @@ function latestTitle(item: LatestCatalogItem, fallbackIndex: number) {
     return toPersianDigits(["دین فطری", subtitle, title].filter(Boolean).join(" - "));
   }
 
+  if (item.section === "aghayed" && item.collectionTitle === "انفاق") {
+    const subjectStart = title.indexOf("انفاق");
+    const subject = subjectStart >= 0 ? title.slice(subjectStart) : title;
+    return toPersianDigits(`جهان مفهومی در قرآن - انفاق - ${subject}`);
+  }
+
   return toPersianDigits([item.collectionTitle || item.collection, title]
     .filter(Boolean)
     .join(" - "));
@@ -130,6 +136,14 @@ function latestTarget(
       sheetId: "akhlagh",
       accordionValue: "fitri-religion",
       itemDomId: `audio-akhlagh-fitri-${item.id || order}`,
+    };
+  }
+
+  if (item.section === "aghayed" && item.collectionTitle === "انفاق") {
+    return {
+      sheetId: "akhlagh",
+      accordionValue: "quran-conceptual-world",
+      itemDomId: `audio-akhlagh-enfagh-${item.id || order}`,
     };
   }
 

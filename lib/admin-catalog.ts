@@ -31,8 +31,8 @@ interface RawSession {
   textName?: string | null;
   audioUrl?: string | null;
   pdfUrl?: string | null;
-  lessonStart?: string | null;
-  lessonEnd?: string | null;
+  lessonStart: string | null;
+  lessonEnd: string | null;
   createdAt?: string;
   files?: Array<{ id?: string; name?: string; url?: string }>;
 }
@@ -131,6 +131,8 @@ function session(raw: RawSession, mode: "course" | "burhan" = "course"): Maktuba
     audioUrl,
     pdfUrl: mode === "burhan" ? pdfUrl : undefined,
     pdfs,
+    lessonStart: raw.lessonStart ?? null,
+    lessonEnd: raw.lessonEnd ?? null,
     lesson: raw.lessonStart && raw.lessonEnd ? { start: raw.lessonStart, end: raw.lessonEnd } : undefined,
     createdAt: raw.createdAt,
   };
@@ -138,7 +140,7 @@ function session(raw: RawSession, mode: "course" | "burhan" = "course"): Maktuba
 
 const audioFile = (s: MaktubatSession): CatalogFile | null =>
   s.audioUrl
-    ? { id: s.id, title: s.title, subtitle: typeof s.subtitle === "string" ? s.subtitle : "", url: s.audioUrl, audioUrl: s.audioUrl, type: "audio/mpeg", createdAt: s.createdAt, lesson: s.lesson ?? null }
+    ? { id: s.id, title: s.title, subtitle: typeof s.subtitle === "string" ? s.subtitle : "", url: s.audioUrl, audioUrl: s.audioUrl, type: "audio/mpeg", createdAt: s.createdAt, lessonStart: s.lessonStart ?? null, lessonEnd: s.lessonEnd ?? null, lesson: s.lesson ?? null }
     : null;
 
 function topic(course: RawCourse): MediaTopic {

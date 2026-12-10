@@ -30,6 +30,8 @@ export type CatalogFile = {
   folder?: string;
   createdAt?: string;
   type?: string;
+  lessonStart?: number | string | null;
+  lessonEnd?: number | string | null;
   lesson?: {
     start?: number | string | null;
     end?: number | string | null;

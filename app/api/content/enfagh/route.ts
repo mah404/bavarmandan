@@ -14,6 +14,8 @@ type PublicSession = {
   order?: number;
   audioUrl?: string | null;
   pdfUrl?: string | null;
+  lessonStart: string | null;
+  lessonEnd: string | null;
 };
 
 type PublicCourse = {
@@ -74,6 +76,8 @@ export async function GET() {
         subtitle: session.subtitle?.trim() || null,
         audioUrl: localMediaUrl(session.audioUrl),
         pdfUrl: localMediaUrl(session.pdfUrl),
+        lessonStart: session.lessonStart ?? null,
+        lessonEnd: session.lessonEnd ?? null,
       }));
 
     return NextResponse.json(

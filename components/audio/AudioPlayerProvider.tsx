@@ -987,7 +987,7 @@ export const AudioPlayerProvider = ({
                   <strong>درس</strong>
                   <small dir={hasLessonInfo ? "ltr" : "rtl"}>
                     {hasLessonInfo
-                      ? `${fmt(lessonStart || 0)} - ${fmt(lessonEnd || 0)}`
+                      ? `${fmt(lessonStart || 0)} – ${fmt(lessonEnd || 0)}`
                       : "به‌زودی"}
                   </small>
                 </span>

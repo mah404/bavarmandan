@@ -18,6 +18,15 @@ export type AudioSegmentInput = {
   } | null;
 };
 
+export function parseLessonTime(value: string | null): number | null {
+  if (!value) return null;
+
+  const match = /^(\d+):([0-5]\d)$/.exec(value);
+  if (!match) return null;
+
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
 export function parseTimecode(value: number | string | null | undefined) {
   if (typeof value === "number") {
     return Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
@@ -25,6 +34,9 @@ export function parseTimecode(value: number | string | null | undefined) {
 
   const text = String(value || "").trim();
   if (!text) return null;
+
+  const lessonTime = parseLessonTime(text);
+  if (lessonTime !== null) return lessonTime;
 
   if (/^\d+$/.test(text)) {
     const seconds = Number(text);

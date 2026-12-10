@@ -6,7 +6,7 @@ import type { AudioCatalog } from "@/lib/media-api";
 let cachedCatalog: AudioCatalog | null = null;
 let inFlight: Promise<AudioCatalog> | null = null;
 // Bumped so catalogs cached from the old source are dropped.
-const storageKey = "bavarmandan-audio-catalog-v8";
+const storageKey = "bavarmandan-audio-catalog-v9";
 let refreshedThisVisit = false;
 
 // Every mounted hook gets the new catalog when a background refresh finds a change.
