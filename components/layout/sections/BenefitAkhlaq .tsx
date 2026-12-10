@@ -90,7 +90,6 @@ export const BenefitAkhlaq = () => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [accordionValue, setAccordionValue] = useState<string | undefined>();
-  const [quranConceptValue, setQuranConceptValue] = useState<string | undefined>();
   const [openBeliefSession, setOpenBeliefSession] = useState<string | null>(
     null
   );
@@ -257,9 +256,6 @@ export const BenefitAkhlaq = () => {
     if (target.itemDomId) {
       const itemDomId = target.itemDomId;
       setOpenTopicSessions((prev) => (prev.includes(itemDomId) ? prev : [...prev, itemDomId]));
-      if (itemDomId.startsWith("audio-akhlagh-enfagh-")) {
-        setQuranConceptValue("quran-conceptual-world-infaq");
-      }
       // a «باورداشت» session is a row of its own: open it
       const belief = itemDomId.match(/^audio-akhlagh-belief-(\d+)$/);
       if (belief) setOpenBeliefSession(`belief-session-${belief[1]}`);
@@ -583,19 +579,6 @@ export const BenefitAkhlaq = () => {
                   جهان مفهومی در قرآن
                 </AccordionTrigger>
                 <AccordionContent className="sd-group-body">
-                  <Accordion
-                    type="single"
-                    collapsible
-                    value={quranConceptValue}
-                    onValueChange={setQuranConceptValue}
-                    className="sd-stack"
-                    dir="rtl"
-                  >
-                    <AccordionItem value="quran-conceptual-world-infaq" className="sd-group">
-                      <AccordionTrigger className="sd-toggle">
-                        انفاق
-                      </AccordionTrigger>
-                      <AccordionContent className="sd-group-body">
                         {enfaghLoading ? (
                           <p className="py-4 text-center text-muted-foreground">
                             در حال دریافت جلسات...
@@ -698,9 +681,6 @@ export const BenefitAkhlaq = () => {
                             })}
                           </SessionList>
                         )}
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
                 </AccordionContent>
               </AccordionItem>
 
