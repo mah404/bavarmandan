@@ -216,8 +216,9 @@ export const FeaturesSection = () => {
   };
   const catalogLatest = catalog?.latest || [];
   const latest5 = [
+    ...catalogLatest.slice(0, 2),
     dineFetriLatest,
-    ...catalogLatest,
+    ...catalogLatest.slice(2),
   ].slice(0, 5);
   const { goTo } = useSheetNav();
 

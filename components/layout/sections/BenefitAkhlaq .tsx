@@ -58,6 +58,14 @@ type DineFetriSession = {
   audios: Array<{ id: string; title: string; url: string }>;
 };
 
+type EnfaghSession = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  audioUrl: string | null;
+  pdfUrl: string | null;
+};
+
 const DINE_FETRI_CACHE_KEY = "bavarmandan-dine-fetri-v2";
 
 function hasValidDineFetriAudio(sessions: DineFetriSession[]) {
@@ -88,6 +96,9 @@ export const BenefitAkhlaq = () => {
   const [dineFetriSessions, setDineFetriSessions] = useState<DineFetriSession[]>([]);
   const [dineFetriLoading, setDineFetriLoading] = useState(false);
   const [dineFetriError, setDineFetriError] = useState("");
+  const [enfaghSessions, setEnfaghSessions] = useState<EnfaghSession[]>([]);
+  const [enfaghLoading, setEnfaghLoading] = useState(false);
+  const [enfaghError, setEnfaghError] = useState("");
 
   const { current, isPlaying, play, notifyLessonSoon } = useAudioPlayer();
   const { target, clear } = useSheetNav();
@@ -155,6 +166,37 @@ export const BenefitAkhlaq = () => {
     if (!open) return;
     load(true);
   }, [open, load]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const controller = new AbortController();
+    setEnfaghLoading(true);
+    setEnfaghError("");
+
+    fetch("/api/content/enfagh", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data?.success) {
+          throw new Error(data?.message || "دریافت جلسات انفاق ممکن نشد.");
+        }
+        setEnfaghSessions(Array.isArray(data.sessions) ? data.sessions : []);
+      })
+      .catch((fetchError) => {
+        if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
+        setEnfaghError(
+          fetchError instanceof Error ? fetchError.message : "دریافت جلسات انفاق ممکن نشد."
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setEnfaghLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [open]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -527,6 +569,146 @@ export const BenefitAkhlaq = () => {
                       </div>
                     </div>
                   </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="quran-conceptual-world" className="sd-group">
+                <AccordionTrigger className="sd-toggle">
+                  جهان مفهومی در قرآن
+                </AccordionTrigger>
+                <AccordionContent className="sd-group-body">
+                  <Accordion
+                    type="single"
+                    collapsible
+                    className="sd-stack"
+                    dir="rtl"
+                  >
+                    <AccordionItem value="quran-conceptual-world-infaq" className="sd-group">
+                      <AccordionTrigger className="sd-toggle">
+                        انفاق
+                      </AccordionTrigger>
+                      <AccordionContent className="sd-group-body">
+                        {enfaghLoading ? (
+                          <p className="py-4 text-center text-muted-foreground">
+                            در حال دریافت جلسات...
+                          </p>
+                        ) : enfaghError ? (
+                          <p className="py-4 text-center text-sm text-muted-foreground" role="alert">
+                            {enfaghError}
+                          </p>
+                        ) : enfaghSessions.length === 0 ? (
+                          <p className="py-4 text-center text-lg font-semibold text-muted-foreground">
+                            به زودی
+                          </p>
+                        ) : (
+                          <SessionList
+                            multi
+                            value={openTopicSessions}
+                            onValueChange={setOpenTopicSessions}
+                          >
+                            {enfaghSessions.map((session, index) => {
+                              const itemId = `audio-akhlagh-enfagh-${session.id}`;
+                              const displayTitle = toPersianDigits(session.title);
+                              const subjectStart = displayTitle.indexOf(" انفاق");
+                              const sessionLabel =
+                                subjectStart > 0 ? displayTitle.slice(0, subjectStart) : displayTitle;
+                              const sessionSubject =
+                                subjectStart > 0 ? displayTitle.slice(subjectStart + 1) : "";
+
+                              return (
+                                <SessionRow
+                                  id={itemId}
+                                  key={session.id}
+                                  multi
+                                  value={itemId}
+                                  node={toPersianDigits(index + 1)}
+                                  title={
+                                    sessionSubject ? (
+                                      <>
+                                        <span className="text-foreground">{sessionLabel}</span>{" "}
+                                        <span className="text-primary">{sessionSubject}</span>
+                                      </>
+                                    ) : (
+                                      <span className="text-foreground">{sessionLabel}</span>
+                                    )
+                                  }
+                                  playing={playingAttr(current, isPlaying, itemId)}
+                                >
+                                  <div className="space-y-5 text-center">
+                                    {session.subtitle ? (
+                                      <p className="font-semibold text-muted-foreground">
+                                        {toPersianDigits(session.subtitle)}
+                                      </p>
+                                    ) : null}
+
+                                    {session.audioUrl ? (
+                                      <div className="lesson-audio-card">
+                                        <p className="lesson-audio-title">
+                                          <span>صوت</span>
+                                          <Headphones className="sd-headphone" aria-hidden="true" />
+                                          <SoundWave />
+                                        </p>
+
+                                        <div className="lesson-action-row">
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              play({
+                                                title: session.title,
+                                                url: session.audioUrl as string,
+                                                description: "انفاق",
+                                                segmentMode: "full",
+                                                navTarget: {
+                                                  sheetId: "akhlagh",
+                                                  accordionValue: "quran-conceptual-world",
+                                                  itemDomId: itemId,
+                                                },
+                                              })
+                                            }
+                                            className="lesson-primary-action"
+                                          >
+                                            <span>پخش</span>
+                                            <Play aria-hidden="true" />
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : null}
+
+                                    {session.pdfUrl ? (
+                                      <div className="sd-written" dir="rtl">
+                                        <p className="sd-written-title">مکتوب جلسه</p>
+                                        <Button asChild variant="outline">
+                                          <a
+                                            href={session.pdfUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                          >
+                                            مشاهده مکتوب
+                                          </a>
+                                        </Button>
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                </SessionRow>
+                              );
+                            })}
+                            <SessionRow
+                              id={`audio-akhlagh-enfagh-soon-${enfaghSessions.length + 1}`}
+                              value={`audio-akhlagh-enfagh-soon-${enfaghSessions.length + 1}`}
+                              node={toPersianDigits(enfaghSessions.length + 1)}
+                              title={`جلسه ${persianOrdinal(enfaghSessions.length + 1)}`}
+                              multi
+                              soon
+                            >
+                              <p className="py-4 text-center text-lg font-semibold text-muted-foreground">
+                                به زودی
+                              </p>
+                            </SessionRow>
+                          </SessionList>
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
                 </AccordionContent>
               </AccordionItem>
 

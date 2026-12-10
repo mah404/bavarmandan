@@ -146,7 +146,13 @@ export const BenefitTafsir = () => {
     return () => clearTimeout(timer);
   }, [target, clear]);
 
-  const renderThematic = (sessions: TafsirSessionItem[], lastNumber: number, idPrefix: string, surahTitle: string) => (
+  const renderThematic = (
+    sessions: TafsirSessionItem[],
+    lastNumber: number,
+    idPrefix: string,
+    surahTitle: string,
+    showLastLabel = true
+  ) => (
                               <Accordion
                           type="single"
                           collapsible
@@ -198,7 +204,7 @@ export const BenefitTafsir = () => {
                                 <AccordionTrigger className="sd-toggle">
                                   <span className="sd-name block flex-1 text-right">
                                     {sessionTitle}
-                                    {!session.isPlaceholder && sessions.filter((item) => !item.isPlaceholder).length > 1 && sessionNumber === lastNumber ? (
+                                    {showLastLabel && !session.isPlaceholder && sessions.filter((item) => !item.isPlaceholder).length > 1 && sessionNumber === lastNumber ? (
                                       <span className="sd-last">(جلسه آخر)</span>
                                     ) : null}
                                   </span>
@@ -659,7 +665,7 @@ export const BenefitTafsir = () => {
                             </AccordionTrigger>
                             <AccordionContent className="sd-group-body">
                               {nurSessions.length ? (
-                                renderThematic(nurSessions, lastNurNumber, "tafsir-nur-session-", "سوره نور")
+                                renderThematic(nurSessions, lastNurNumber, "tafsir-nur-session-", "سوره نور", false)
                               ) : (
                                 <p className="py-4 text-center text-lg font-semibold text-muted-foreground">به زودی</p>
                               )}
