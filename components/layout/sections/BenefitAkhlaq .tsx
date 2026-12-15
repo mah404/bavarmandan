@@ -34,6 +34,11 @@ import { resolveLessonSegment, type AudioSegmentInput } from "@/lib/audio-segmen
 import { useAudioCatalog } from "@/lib/use-audio-catalog";
 import { useSheetNav } from "@/components/layout/sections/SheetNavProvider";
 import { HoverLift } from "./reveal";
+import {
+  MaktobatNotesButton,
+  MaktobatNotesDialog,
+  type MaktobatNotesDialogData,
+} from "./MaktobatNotesDialog";
 
 const AghayedSkeleton = () => (
   <div className="mt-4 flex w-full flex-col gap-3" aria-label="در حال بارگذاری">
@@ -58,6 +63,20 @@ type DineFetriSession = {
   audios: Array<{ id: string; title: string; url: string }>;
 };
 
+type DineFetriTextSection = {
+  title: string | null;
+  content: string[];
+};
+
+type DineFetriDetailSession = {
+  id: string;
+  title: string;
+  topic: string | null;
+  introduction: DineFetriTextSection | null;
+  summary: DineFetriTextSection | null;
+  considerations: DineFetriTextSection | null;
+};
+
 type EnfaghSession = {
   id: string;
   title: string;
@@ -69,6 +88,36 @@ type EnfaghSession = {
 };
 
 const DINE_FETRI_CACHE_KEY = "bavarmandan-dine-fetri-v2";
+
+function normalizeSessionId(value: string | number) {
+  return String(value).replace(/^0+/, "") || "0";
+}
+
+function dineFetriNotes(
+  details: DineFetriDetailSession | undefined
+): MaktobatNotesDialogData | null {
+  if (!details) return null;
+
+  const sections = [
+    details.introduction
+      ? { key: "introduction", ...details.introduction }
+      : null,
+    details.summary ? { key: "summary", ...details.summary } : null,
+    details.considerations
+      ? { key: "considerations", ...details.considerations }
+      : null,
+  ].filter((section): section is NonNullable<typeof section> => !!section);
+
+  if (!sections.some((section) => section.content.length > 0)) return null;
+
+  return {
+    documentTitle: "دین فطری",
+    sessionTitle: details.title,
+    topic: details.topic,
+    dialogTitle: "توضیحات و ملاحظات جلسه",
+    sections,
+  };
+}
 
 function hasValidDineFetriAudio(sessions: DineFetriSession[]) {
   const expires = sessions
@@ -98,6 +147,11 @@ export const BenefitAkhlaq = () => {
   const [dineFetriSessions, setDineFetriSessions] = useState<DineFetriSession[]>([]);
   const [dineFetriLoading, setDineFetriLoading] = useState(false);
   const [dineFetriError, setDineFetriError] = useState("");
+  const [dineFetriDetails, setDineFetriDetails] = useState<DineFetriDetailSession[]>([]);
+  const [activeDineFetriNotes, setActiveDineFetriNotes] =
+    useState<MaktobatNotesDialogData | null>(null);
+  const [dineFetriNotesTrigger, setDineFetriNotesTrigger] =
+    useState<HTMLButtonElement | null>(null);
   const [enfaghSessions, setEnfaghSessions] = useState<EnfaghSession[]>([]);
   const [enfaghLoading, setEnfaghLoading] = useState(false);
   const [enfaghError, setEnfaghError] = useState("");
@@ -168,6 +222,33 @@ export const BenefitAkhlaq = () => {
     if (!open) return;
     load(true);
   }, [open, load]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const controller = new AbortController();
+    fetch("/api/content/din-fitri", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data?.success) {
+          throw new Error(data?.message || "دریافت توضیحات دین فطری ممکن نشد.");
+        }
+
+        const sessions = Array.isArray(data?.content?.sessions)
+          ? data.content.sessions
+          : [];
+        setDineFetriDetails(sessions);
+      })
+      .catch((fetchError) => {
+        if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
+        setDineFetriDetails([]);
+      });
+
+    return () => controller.abort();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -732,6 +813,13 @@ export const BenefitAkhlaq = () => {
                       {dineFetriSessions.map((session) => {
                         const itemId = `audio-akhlagh-fitri-${session.id}`;
                         const sessionTitle = `جلسه ${persianOrdinal(session.number)}`;
+                        const notes = dineFetriNotes(
+                          dineFetriDetails.find(
+                            (detail) =>
+                              normalizeSessionId(detail.id) ===
+                              normalizeSessionId(session.number)
+                          )
+                        );
 
                         return (
                           <SessionRow
@@ -804,6 +892,15 @@ export const BenefitAkhlaq = () => {
                                   </div>
                                 );
                               })}
+
+                              <MaktobatNotesButton
+                                notes={notes}
+                                label="توضیحات و ملاحظات جلسه"
+                                onOpen={(nextNotes, trigger) => {
+                                  setDineFetriNotesTrigger(trigger);
+                                  setActiveDineFetriNotes(nextNotes);
+                                }}
+                              />
                             </div>
                           </SessionRow>
                         );
@@ -919,6 +1016,14 @@ export const BenefitAkhlaq = () => {
               ))}
             </Accordion>
           )}
+          <MaktobatNotesDialog
+            notes={activeDineFetriNotes}
+            trigger={dineFetriNotesTrigger}
+            onClose={() => {
+              setActiveDineFetriNotes(null);
+              setDineFetriNotesTrigger(null);
+            }}
+          />
         </SheetContent>
       </Sheet>
     </>

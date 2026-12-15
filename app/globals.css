@@ -1968,6 +1968,12 @@ html.theme-flow::view-transition-new(root) {
     line-height: 1.7;
 }
 
+.notes-header .notes-topic {
+    margin-top: 0.35rem;
+    color: hsl(var(--primary));
+    font-weight: 800;
+}
+
 .notes-ornament {
     display: flex;
     align-items: center;
@@ -2058,9 +2064,24 @@ html.theme-flow::view-transition-new(root) {
 .notes-body p {
     margin: 0;
     color: hsl(var(--foreground));
+    direction: rtl;
     text-align: right;
     font-size: 0.92rem;
     line-height: 2.1;
+    white-space: pre-wrap;
+}
+
+.notes-content-section + .notes-content-section {
+    margin-top: 1.4rem;
+}
+
+.notes-content-title {
+    margin: 0 0 0.85rem;
+    color: hsl(var(--primary));
+    text-align: right;
+    font-size: 1rem;
+    font-weight: 900;
+    line-height: 1.9;
 }
 
 .notes-body p:first-child {

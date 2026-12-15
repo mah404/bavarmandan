@@ -16,16 +16,26 @@ import { highlightToParts, splitNotesParagraphs } from "@/lib/notes-highlight";
 
 type NotesTab = "intro" | "summary";
 
+export type NotesContentSection = {
+  key: string;
+  title: string | null;
+  content: string[];
+};
+
 export type MaktobatNotesDialogData = {
   intro?: string | null;
   summary?: string | null;
   documentTitle: string;
   sessionTitle: string;
+  topic?: string | null;
+  dialogTitle?: string;
+  sections?: NotesContentSection[];
 };
 
 type MaktobatNotesButtonProps = {
   notes: MaktobatNotesDialogData | null;
   onOpen: (notes: MaktobatNotesDialogData, trigger: HTMLButtonElement) => void;
+  label?: string;
 };
 
 type MaktobatNotesDialogProps = {
@@ -65,10 +75,18 @@ function springEasing(stiffness = 240, damping = 22) {
 }
 
 export function hasMaktobatNotes(notes: MaktobatNotesDialogData | null | undefined) {
-  return !!notes?.intro?.trim() || !!notes?.summary?.trim();
+  return (
+    !!notes?.intro?.trim() ||
+    !!notes?.summary?.trim() ||
+    !!notes?.sections?.some((section) => section.content.some((paragraph) => paragraph.trim()))
+  );
 }
 
-export function MaktobatNotesButton({ notes, onOpen }: MaktobatNotesButtonProps) {
+export function MaktobatNotesButton({
+  notes,
+  onOpen,
+  label = "ملاحظات",
+}: MaktobatNotesButtonProps) {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   if (!hasMaktobatNotes(notes)) return null;
@@ -88,7 +106,7 @@ export function MaktobatNotesButton({ notes, onOpen }: MaktobatNotesButtonProps)
           <FileText className="size-3.5" />
           <span className="notes-trigger-ping" />
         </span>
-        <span className="notes-trigger-label">ملاحظات</span>
+        <span className="notes-trigger-label">{label}</span>
       </button>
     </div>
   );
@@ -97,8 +115,12 @@ export function MaktobatNotesButton({ notes, onOpen }: MaktobatNotesButtonProps)
 export function MaktobatNotesDialog({ notes, trigger, onClose }: MaktobatNotesDialogProps) {
   const introText = (notes?.intro || "").trim();
   const summaryText = (notes?.summary || "").trim();
-  const hasIntro = !!introText;
-  const hasSummary = !!summaryText;
+  const structuredSections = (notes?.sections || []).filter((section) =>
+    section.content.some((paragraph) => paragraph.trim())
+  );
+  const hasStructuredSections = structuredSections.length > 0;
+  const hasIntro = !hasStructuredSections && !!introText;
+  const hasSummary = !hasStructuredSections && !!summaryText;
   const hasBoth = hasIntro && hasSummary;
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<NotesTab>(hasIntro ? "intro" : "summary");
@@ -264,7 +286,7 @@ export function MaktobatNotesDialog({ notes, trigger, onClose }: MaktobatNotesDi
     });
   }, [activeTab, notes, reducedMotion]);
 
-  if (!mounted || !notes || (!hasIntro && !hasSummary)) return null;
+  if (!mounted || !notes || (!hasIntro && !hasSummary && !hasStructuredSections)) return null;
 
   function closeDialog() {
     const panel = panelRef.current;
@@ -506,17 +528,22 @@ export function MaktobatNotesDialog({ notes, trigger, onClose }: MaktobatNotesDi
             <FileText className="notes-medal-icon" />
           </div>
           <h3 id="maktobat-notes-title" data-notes-animate>
-            ملاحظات
+            {notes.dialogTitle || "ملاحظات"}
           </h3>
           <p data-notes-animate>
             {notes.documentTitle} ـ {notes.sessionTitle}
           </p>
+          {notes.topic ? (
+            <p className="notes-topic" data-notes-animate>
+              {notes.topic}
+            </p>
+          ) : null}
           <div className="notes-ornament" data-notes-animate="grow">
             <i />
             <span />
             <i />
           </div>
-          {hasBoth ? (
+          {!hasStructuredSections && hasBoth ? (
             <div className="notes-tabs" role="tablist" data-notes-animate>
               <span className={`notes-tab-pill ${activeTab === "summary" ? "is-left" : ""}`} />
               <button
@@ -547,19 +574,38 @@ export function MaktobatNotesDialog({ notes, trigger, onClose }: MaktobatNotesDi
           onTouchStart={onBodyTouchStart}
           onTouchMove={onBodyTouchMove}
         >
-          {paragraphs.map((paragraph, paragraphIndex) => (
-            <p key={`${activeTab}-${paragraphIndex}`} data-notes-animate>
-              {highlightToParts(paragraph).map((part, index) =>
-                part.highlighted ? (
-                  <strong key={index} className="font-bold text-primary">
-                    {part.text}
-                  </strong>
-                ) : (
-                  <span key={index}>{part.text}</span>
-                )
-              )}
-            </p>
-          ))}
+          {hasStructuredSections
+            ? structuredSections.map((section) => (
+                <section className="notes-content-section" key={section.key}>
+                  {section.title ? (
+                    <h4 className="notes-content-title" data-notes-animate>
+                      {section.title}
+                    </h4>
+                  ) : null}
+                  {section.content.map((paragraph, paragraphIndex) => (
+                    <p
+                      key={`${section.key}-${paragraphIndex}`}
+                      dir="rtl"
+                      data-notes-animate
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </section>
+              ))
+            : paragraphs.map((paragraph, paragraphIndex) => (
+                <p key={`${activeTab}-${paragraphIndex}`} dir="rtl" data-notes-animate>
+                  {highlightToParts(paragraph).map((part, index) =>
+                    part.highlighted ? (
+                      <strong key={index} className="font-bold text-primary">
+                        {part.text}
+                      </strong>
+                    ) : (
+                      <span key={index}>{part.text}</span>
+                    )
+                  )}
+                </p>
+              ))}
         </article>
 
         <footer className="notes-footer" data-notes-animate>
