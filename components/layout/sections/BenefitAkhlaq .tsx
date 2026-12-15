@@ -60,7 +60,10 @@ type DineFetriSession = {
   id: string;
   number: number;
   title: string;
-  audios: Array<{ id: string; title: string; url: string }>;
+  subtitle: string | null;
+  audioUrl: string | null;
+  pdfUrl: string | null;
+  details: DineFetriDetailSession | null;
 };
 
 type DineFetriTextSection = {
@@ -87,12 +90,6 @@ type EnfaghSession = {
   lessonEnd: string | null;
 };
 
-const DINE_FETRI_CACHE_KEY = "bavarmandan-dine-fetri-v2";
-
-function normalizeSessionId(value: string | number) {
-  return String(value).replace(/^0+/, "") || "0";
-}
-
 function dineFetriNotes(
   details: DineFetriDetailSession | undefined
 ): MaktobatNotesDialogData | null {
@@ -114,23 +111,9 @@ function dineFetriNotes(
     documentTitle: "دین فطری",
     sessionTitle: details.title,
     topic: details.topic,
-    dialogTitle: "ملاحظات ",
+    dialogTitle: "ملاحظات",
     sections,
   };
-}
-
-function hasValidDineFetriAudio(sessions: DineFetriSession[]) {
-  const expires = sessions
-    .flatMap((session) => session.audios)
-    .map((audio) => {
-      try {
-        return Number(new URL(audio.url).searchParams.get("expires"));
-      } catch {
-        return 0;
-      }
-    });
-
-  return expires.length > 0 && expires.every((value) => value * 1000 > Date.now() + 60 * 60 * 1000);
 }
 
 export const BenefitAkhlaq = () => {
@@ -147,7 +130,6 @@ export const BenefitAkhlaq = () => {
   const [dineFetriSessions, setDineFetriSessions] = useState<DineFetriSession[]>([]);
   const [dineFetriLoading, setDineFetriLoading] = useState(false);
   const [dineFetriError, setDineFetriError] = useState("");
-  const [dineFetriDetails, setDineFetriDetails] = useState<DineFetriDetailSession[]>([]);
   const [activeDineFetriNotes, setActiveDineFetriNotes] =
     useState<MaktobatNotesDialogData | null>(null);
   const [dineFetriNotesTrigger, setDineFetriNotesTrigger] =
@@ -227,33 +209,6 @@ export const BenefitAkhlaq = () => {
     if (!open) return;
 
     const controller = new AbortController();
-    fetch("/api/content/din-fitri", {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !data?.success) {
-          throw new Error(data?.message || "دریافت توضیحات دین فطری ممکن نشد.");
-        }
-
-        const sessions = Array.isArray(data?.content?.sessions)
-          ? data.content.sessions
-          : [];
-        setDineFetriDetails(sessions);
-      })
-      .catch((fetchError) => {
-        if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
-        setDineFetriDetails([]);
-      });
-
-    return () => controller.abort();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const controller = new AbortController();
     setEnfaghLoading(true);
     setEnfaghError("");
 
@@ -282,51 +237,34 @@ export const BenefitAkhlaq = () => {
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
+
     const controller = new AbortController();
-    let hasCachedSessions = false;
-
-    try {
-      const cached = JSON.parse(
-        window.localStorage.getItem(DINE_FETRI_CACHE_KEY) || "null"
-      ) as { sessions?: DineFetriSession[] } | null;
-      if (cached?.sessions && hasValidDineFetriAudio(cached.sessions)) {
-        hasCachedSessions = true;
-        setDineFetriSessions(cached.sessions);
-      }
-    } catch {
-      window.localStorage.removeItem(DINE_FETRI_CACHE_KEY);
-    }
-
-    setDineFetriLoading(!hasCachedSessions);
+    setDineFetriLoading(true);
     setDineFetriError("");
 
-    fetch("/api/dine-fetri", { signal: controller.signal, cache: "no-store" })
+    fetch("/api/content/din-fitri", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         const data = await response.json();
-        if (!response.ok) throw new Error(data?.error || "دریافت جلسات ممکن نشد.");
+        if (!response.ok || !data?.success) {
+          throw new Error(data?.message || "دریافت جلسات ممکن نشد.");
+        }
         const sessions = Array.isArray(data?.sessions) ? data.sessions : [];
         setDineFetriSessions(sessions);
-        if (hasValidDineFetriAudio(sessions)) {
-          window.localStorage.setItem(
-            DINE_FETRI_CACHE_KEY,
-            JSON.stringify({ sessions })
-          );
-        }
       })
       .catch((fetchError) => {
         if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
-        if (!hasCachedSessions) {
-          setDineFetriError(
-            fetchError instanceof Error ? fetchError.message : "دریافت جلسات ممکن نشد."
-          );
-        }
+        setDineFetriSessions([]);
+        setDineFetriError(
+          fetchError instanceof Error ? fetchError.message : "دریافت جلسات ممکن نشد."
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setDineFetriLoading(false);
       });
 
     return () => controller.abort();
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (!target) return;
@@ -812,14 +750,9 @@ export const BenefitAkhlaq = () => {
                     >
                       {dineFetriSessions.map((session) => {
                         const itemId = `audio-akhlagh-fitri-${session.id}`;
-                        const sessionTitle = `جلسه ${persianOrdinal(session.number)}`;
-                        const notes = dineFetriNotes(
-                          dineFetriDetails.find(
-                            (detail) =>
-                              normalizeSessionId(detail.id) ===
-                              normalizeSessionId(session.number)
-                          )
-                        );
+                        const sessionTitle = session.title || `جلسه ${persianOrdinal(session.number)}`;
+                        const notes = dineFetriNotes(session.details ?? undefined);
+                        const playerTitle = `${sessionTitle} - دین فطری`;
 
                         return (
                           <SessionRow
@@ -832,66 +765,83 @@ export const BenefitAkhlaq = () => {
                             playing={playingAttr(current, isPlaying, itemId)}
                           >
                             <div className="space-y-5 text-center">
-                              <p className="text-lg font-bold text-primary">
-                                {toPersianDigits(session.title)}
-                              </p>
+                              {session.subtitle ? (
+                                <p className="text-lg font-bold text-primary">
+                                  {toPersianDigits(session.subtitle)}
+                                </p>
+                              ) : null}
                               <p className="font-bold text-primary">
                                 حجت‌الاسلام والمسلمین سید هادی عظیمی
                               </p>
 
-                              {session.audios.map((audio) => {
-                                const [sourceSession, sourcePart] = audio.id.split("-");
-                                const sourceParams = new URLSearchParams({
-                                  session: sourceSession,
-                                  part: sourcePart,
-                                });
-                                const streamUrl = `/api/dine-fetri/audio?${sourceParams}`;
-                                const downloadUrl = `${streamUrl}&download=1`;
-                                const playerTitle = `${sessionTitle} - ${session.title}`;
+                              {session.audioUrl ? (
+                                <div className="lesson-audio-card">
+                                  <p className="lesson-audio-title">
+                                    <span>صوت</span>
+                                    <Headphones className="sd-headphone" aria-hidden="true" />
+                                    <SoundWave />
+                                  </p>
+                                  <div className="lesson-action-row">
+                                    <a
+                                      className="lesson-download-action"
+                                      href={`${session.audioUrl}&download=1`}
+                                      download={`${playerTitle}.mp3`}
+                                      rel="noopener noreferrer"
+                                    >
+                                      <span>دانلود صوت</span>
+                                      <Download aria-hidden="true" />
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        play({
+                                          title: playerTitle,
+                                          url: session.audioUrl as string,
+                                          description: "دین فطری",
+                                          segmentMode: "full",
+                                          navTarget: {
+                                            sheetId: "akhlagh",
+                                            accordionValue: "fitri-religion",
+                                            itemDomId: itemId,
+                                          },
+                                        })
+                                      }
+                                      className="lesson-primary-action"
+                                    >
+                                      <span>پخش</span>
+                                      <Play aria-hidden="true" />
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : null}
 
-                                return (
-                                  <div className="lesson-audio-card" key={audio.id}>
-                                    <p className="lesson-audio-title">
-                                      <span>{toPersianDigits(audio.title)}</span>
-                                      <Headphones className="sd-headphone" aria-hidden="true" />
-                                      <SoundWave />
-                                    </p>
-
-                                    <div className="lesson-action-row">
-                                      <a
-                                        className="lesson-download-action"
-                                        href={downloadUrl}
-                                        download={`${playerTitle}.mp3`}
-                                        rel="noopener noreferrer"
-                                      >
-                                        <span>دانلود صوت</span>
-                                        <Download aria-hidden="true" />
-                                      </a>
-
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          play({
-                                            title: playerTitle,
-                                            url: streamUrl,
-                                            description: "دین فطری",
-                                            segmentMode: "full",
-                                            navTarget: {
-                                              sheetId: "akhlagh",
-                                              accordionValue: "fitri-religion",
-                                              itemDomId: itemId,
-                                            },
-                                          })
-                                        }
-                                        className="lesson-primary-action"
-                                      >
-                                        <span>پخش</span>
-                                        <Play aria-hidden="true" />
-                                      </button>
+                              {session.pdfUrl ? (
+                                <div className="sd-written" dir="rtl">
+                                  <p className="sd-written-title">مکتوب جلسه</p>
+                                  <div className="sd-written-card">
+                                    <div className="flex flex-col justify-center gap-2 sm:flex-row">
+                                      <Button asChild size="sm" variant="outline">
+                                        <a
+                                          href={session.pdfUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                        >
+                                          مشاهده
+                                        </a>
+                                      </Button>
+                                      <Button asChild size="sm" className="text-card">
+                                        <a
+                                          href={`${session.pdfUrl}&download=1`}
+                                          download={`${sessionTitle}.pdf`}
+                                          rel="noopener noreferrer"
+                                        >
+                                          دانلود
+                                        </a>
+                                      </Button>
                                     </div>
                                   </div>
-                                );
-                              })}
+                                </div>
+                              ) : null}
 
                               <MaktobatNotesButton
                                 notes={notes}
