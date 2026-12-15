@@ -635,6 +635,16 @@ export const BenefitAkhlaq = () => {
                                         </p>
 
                                         <div className="lesson-action-row">
+                                          <a
+                                            className="lesson-download-action"
+                                            href={toDownloadUrl(session.audioUrl)}
+                                            download={`${session.title}.mp3`}
+                                            rel="noopener noreferrer"
+                                          >
+                                            <span>دانلود صوت</span>
+                                            <Download aria-hidden="true" />
+                                          </a>
+
                                           <button
                                             type="button"
                                             onClick={() =>
@@ -663,16 +673,34 @@ export const BenefitAkhlaq = () => {
 
                                     {session.pdfUrl ? (
                                       <div className="sd-written" dir="rtl">
-                                        <p className="sd-written-title">مکتوب جلسه</p>
-                                        <Button asChild variant="outline">
-                                          <a
-                                            href={session.pdfUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                          >
-                                            مشاهده مکتوب
-                                          </a>
-                                        </Button>
+                                        <p className="sd-written-title">خلاصه متن محتوا</p>
+                                        <div className="sd-written-card">
+                                          <p className="mb-3 text-center text-sm font-semibold text-primary">
+                                            قسمت ۱
+                                          </p>
+
+                                          <div className="flex flex-col justify-center gap-2 sm:flex-row">
+                                            <Button asChild size="sm" variant="outline">
+                                              <a
+                                                href={session.pdfUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                              >
+                                                مشاهده
+                                              </a>
+                                            </Button>
+
+                                            <Button asChild size="sm" className="text-background">
+                                              <a
+                                                href={toDownloadUrl(session.pdfUrl)}
+                                                download={`${session.title}.pdf`}
+                                                rel="noopener noreferrer"
+                                              >
+                                                دانلود
+                                              </a>
+                                            </Button>
+                                          </div>
+                                        </div>
                                       </div>
                                     ) : null}
                                   </div>

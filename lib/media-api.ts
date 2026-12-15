@@ -213,6 +213,18 @@ const persianCardinalTens: Record<number, string> = {
   90: "نود",
 };
 
+const persianCardinalOnes: Record<number, string> = {
+  1: "یک",
+  2: "دو",
+  3: "سه",
+  4: "چهار",
+  5: "پنج",
+  6: "شش",
+  7: "هفت",
+  8: "هشت",
+  9: "نه",
+};
+
 export function normalizeDigits(value: string) {
   return value.replace(/[۰-۹٠-٩]/g, (digit) => {
     const persianIndex = persianDigits.indexOf(digit);
@@ -233,8 +245,8 @@ export function persianOrdinal(value: number) {
   if (value > 20 && value < 100) {
     const tens = Math.floor(value / 10) * 10;
     const ones = value % 10;
-    if (persianCardinalTens[tens] && persianOrdinalNumbers[ones]) {
-      return `${persianCardinalTens[tens]} و ${persianOrdinalNumbers[ones]}`;
+    if (persianCardinalTens[tens] && persianCardinalOnes[ones]) {
+      return `${persianCardinalTens[tens]} و ${persianCardinalOnes[ones]}`;
     }
   }
 
