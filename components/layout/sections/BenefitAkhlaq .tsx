@@ -114,7 +114,7 @@ function dineFetriNotes(
     documentTitle: "دین فطری",
     sessionTitle: details.title,
     topic: details.topic,
-    dialogTitle: "توضیحات و ملاحظات جلسه",
+    dialogTitle: "ملاحظات ",
     sections,
   };
 }
@@ -895,7 +895,7 @@ export const BenefitAkhlaq = () => {
 
                               <MaktobatNotesButton
                                 notes={notes}
-                                label="توضیحات و ملاحظات جلسه"
+                                label="ملاحظات"
                                 onOpen={(nextNotes, trigger) => {
                                   setDineFetriNotesTrigger(trigger);
                                   setActiveDineFetriNotes(nextNotes);
