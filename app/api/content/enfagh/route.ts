@@ -5,6 +5,9 @@ export const dynamic = "force-dynamic";
 const COURSE_ID = "6cd35c9d-c520-44a1-a5c0-1f47e3580dc9";
 const COURSE_TITLE = "انفاق";
 const REQUEST_TIMEOUT = 15_000;
+const SESSION_TITLE_OVERRIDES: Record<number, string> = {
+  2: "معنا و رابطه اقامه نماز و انفاق",
+};
 
 type PublicSession = {
   id?: string;
@@ -70,15 +73,23 @@ export async function GET() {
     const sessions = (course.sessions ?? [])
       .filter((session) => session.status === "published" && session.id && session.title)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((session) => ({
-        id: session.id as string,
-        title: session.title as string,
-        subtitle: session.subtitle?.trim() || null,
-        audioUrl: localMediaUrl(session.audioUrl),
-        pdfUrl: localMediaUrl(session.pdfUrl),
-        lessonStart: session.lessonStart ?? null,
-        lessonEnd: session.lessonEnd ?? null,
-      }));
+      .map((session, index) => {
+        const order = session.order ?? index + 1;
+        const title = session.title as string;
+        const defaultDisplayTitle = title.replace(/^جلسه\s+.*?\s+(?=انفاق)/, "").trim();
+
+        return {
+          id: session.id as string,
+          order,
+          title,
+          displayTitle: SESSION_TITLE_OVERRIDES[order] || defaultDisplayTitle || title,
+          subtitle: session.subtitle?.trim() || null,
+          audioUrl: localMediaUrl(session.audioUrl),
+          pdfUrl: localMediaUrl(session.pdfUrl),
+          lessonStart: session.lessonStart ?? null,
+          lessonEnd: session.lessonEnd ?? null,
+        };
+      });
 
     return NextResponse.json(
       {

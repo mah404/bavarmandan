@@ -82,7 +82,9 @@ type DineFetriDetailSession = {
 
 type EnfaghSession = {
   id: string;
+  order: number;
   title: string;
+  displayTitle: string;
   subtitle: string | null;
   audioUrl: string | null;
   pdfUrl: string | null;
@@ -199,6 +201,8 @@ export const BenefitAkhlaq = () => {
   });
   const isLoading = loading || catalogLoading;
   const nextDineFetriSessionNumber = dineFetriSessions.length + 1;
+  const nextEnfaghSessionNumber =
+    enfaghSessions.reduce((highest, session) => Math.max(highest, session.order), 0) + 1;
 
   useEffect(() => {
     if (!open) return;
@@ -618,10 +622,7 @@ export const BenefitAkhlaq = () => {
                           >
                             {enfaghSessions.map((session, index) => {
                               const itemId = `audio-akhlagh-enfagh-${session.id}`;
-                              const displayTitle = toPersianDigits(session.title);
-                              const subjectStart = displayTitle.indexOf(" انفاق");
-                              const sessionSubject =
-                                subjectStart > 0 ? displayTitle.slice(subjectStart + 1) : "";
+                              const displayTitle = toPersianDigits(session.displayTitle);
                               const lessonSegment = resolveLessonSegment(session);
 
                               return (
@@ -630,10 +631,10 @@ export const BenefitAkhlaq = () => {
                                   key={session.id}
                                   multi
                                   value={itemId}
-                                  node={toPersianDigits(index + 1)}
+                                  node={toPersianDigits(session.order || index + 1)}
                                   title={
                                     <span className="text-primary">
-                                      {sessionSubject || displayTitle}
+                                      {displayTitle}
                                     </span>
                                   }
                                   playing={playingAttr(current, isPlaying, itemId)}
@@ -726,6 +727,19 @@ export const BenefitAkhlaq = () => {
                                 </SessionRow>
                               );
                             })}
+                            <SessionRow
+                              id={`audio-akhlagh-enfagh-soon-${nextEnfaghSessionNumber}`}
+                              key={`enfagh-soon-${nextEnfaghSessionNumber}`}
+                              multi
+                              value={`audio-akhlagh-enfagh-soon-${nextEnfaghSessionNumber}`}
+                              node={toPersianDigits(nextEnfaghSessionNumber)}
+                              title={`جلسه ${persianOrdinal(nextEnfaghSessionNumber)}`}
+                              soon
+                            >
+                              <p className="py-4 text-center text-lg font-semibold text-muted-foreground">
+                                به زودی
+                              </p>
+                            </SessionRow>
                           </SessionList>
                         )}
                 </AccordionContent>
