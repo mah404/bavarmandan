@@ -853,18 +853,17 @@ export const BenefitAkhlaq = () => {
                                         </a>
                                       </Button>
                                     </div>
+                                    <MaktobatNotesButton
+                                      notes={notes}
+                                      label="ملاحظات"
+                                      onOpen={(nextNotes, trigger) => {
+                                        setDineFetriNotesTrigger(trigger);
+                                        setActiveDineFetriNotes(nextNotes);
+                                      }}
+                                    />
                                   </div>
                                 </div>
                               ) : null}
-
-                              <MaktobatNotesButton
-                                notes={notes}
-                                label="ملاحظات"
-                                onOpen={(nextNotes, trigger) => {
-                                  setDineFetriNotesTrigger(trigger);
-                                  setActiveDineFetriNotes(nextNotes);
-                                }}
-                              />
                             </div>
                           </SessionRow>
                         );
