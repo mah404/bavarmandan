@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ENFAGH_SECOND_SESSION_TITLE } from "@/lib/media-api";
 
 export const dynamic = "force-dynamic";
 
@@ -6,7 +7,7 @@ const COURSE_ID = "6cd35c9d-c520-44a1-a5c0-1f47e3580dc9";
 const COURSE_TITLE = "انفاق";
 const REQUEST_TIMEOUT = 15_000;
 const SESSION_TITLE_OVERRIDES: Record<number, string> = {
-  2: "معنا و رابطه اقامه نماز و انفاق",
+  2: ENFAGH_SECOND_SESSION_TITLE,
 };
 
 type PublicSession = {

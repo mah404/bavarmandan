@@ -86,6 +86,8 @@ export type LatestCatalogItem = {
   } | null;
 };
 
+export const ENFAGH_SECOND_SESSION_TITLE = "معنا و رابطه اقامه نماز و انفاق";
+
 export type MediaTopic = {
   title?: string;
   description?: string;

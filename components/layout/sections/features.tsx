@@ -6,6 +6,7 @@ import { useSheetNav } from "@/components/layout/sections/SheetNavProvider";
 import { useAudioCatalog } from "@/lib/use-audio-catalog";
 import {
   formatSessionTitle,
+  ENFAGH_SECOND_SESSION_TITLE,
   normalizeSessionTitle,
   sessionNumberFromText,
   toPersianDigits,
@@ -52,7 +53,11 @@ function latestTitle(item: LatestCatalogItem, fallbackIndex: number) {
 
   if (item.section === "aghayed" && item.collectionTitle === "انفاق") {
     const subjectStart = title.indexOf("انفاق");
-    const subject = subjectStart >= 0 ? title.slice(subjectStart) : title;
+    const subject = sessionNumber(item, fallbackIndex) === 2
+      ? ENFAGH_SECOND_SESSION_TITLE
+      : subjectStart >= 0
+        ? title.slice(subjectStart)
+        : title;
     return toPersianDigits(`جهان مفهومی در قرآن - انفاق - ${subject}`);
   }
 
