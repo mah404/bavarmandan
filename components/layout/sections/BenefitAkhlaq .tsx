@@ -64,6 +64,17 @@ type DineFetriSession = {
   audioUrl: string | null;
   pdfUrl: string | null;
   details: DineFetriDetailSession | null;
+  parts: DineFetriPart[];
+};
+
+type DineFetriPart = {
+  id: string;
+  sessionId: string;
+  number: number;
+  title: string;
+  audioUrl: string | null;
+  pdfUrl: string | null;
+  details: DineFetriDetailPart | null;
 };
 
 type DineFetriTextSection = {
@@ -77,6 +88,15 @@ type DineFetriDetailSession = {
   topic: string | null;
   introduction: DineFetriTextSection | null;
   summary: DineFetriTextSection | null;
+  considerations: DineFetriTextSection | null;
+  parts?: DineFetriDetailPart[];
+};
+
+type DineFetriDetailPart = {
+  id: string;
+  title: string;
+  mediaSessionId: string | null;
+  lessonTitle: string | null;
   considerations: DineFetriTextSection | null;
 };
 
@@ -115,6 +135,21 @@ function dineFetriNotes(
     topic: details.topic,
     dialogTitle: "ملاحظات",
     sections,
+  };
+}
+
+function dineFetriPartNotes(
+  session: DineFetriDetailSession | undefined,
+  part: DineFetriDetailPart | undefined
+): MaktobatNotesDialogData | null {
+  if (!session || !part?.considerations?.content.length) return null;
+
+  return {
+    documentTitle: "دین فطری",
+    sessionTitle: `${session.title} – ${part.title}`,
+    topic: session.topic,
+    dialogTitle: "ملاحظات",
+    sections: [{ key: "considerations", ...part.considerations }],
   };
 }
 
@@ -200,7 +235,8 @@ export const BenefitAkhlaq = () => {
     };
   });
   const isLoading = loading || catalogLoading;
-  const nextDineFetriSessionNumber = dineFetriSessions.length + 1;
+  const nextDineFetriSessionNumber =
+    dineFetriSessions.reduce((highest, session) => Math.max(highest, session.number), 0) + 1;
   const nextEnfaghSessionNumber =
     enfaghSessions.reduce((highest, session) => Math.max(highest, session.order), 0) + 1;
 
@@ -763,10 +799,11 @@ export const BenefitAkhlaq = () => {
                       onValueChange={setOpenTopicSessions}
                     >
                       {dineFetriSessions.map((session) => {
-                        const itemId = `audio-akhlagh-fitri-${session.id}`;
+                        const itemId = `audio-akhlagh-fitri-${session.number}`;
                         const sessionTitle = session.title || `جلسه ${persianOrdinal(session.number)}`;
                         const notes = dineFetriNotes(session.details ?? undefined);
                         const playerTitle = `${sessionTitle} - دین فطری`;
+                        const hasParts = session.parts.length > 0;
 
                         return (
                           <SessionRow
@@ -788,7 +825,102 @@ export const BenefitAkhlaq = () => {
                                 حجت‌الاسلام والمسلمین سید هادی عظیمی
                               </p>
 
-                              {session.audioUrl ? (
+                              {hasParts ? (
+                                <div className="space-y-7">
+                                  {session.parts.map((part, partIndex) => {
+                                    const partPlayerTitle = `دین فطری – ${sessionTitle} – ${part.title}`;
+                                    const partNotes = dineFetriPartNotes(
+                                      session.details ?? undefined,
+                                      part.details ?? undefined
+                                    );
+                                    return (
+                                      <section
+                                        key={part.id}
+                                        className={partIndex > 0 ? "border-t border-primary/20 pt-6" : undefined}
+                                      >
+                                        <p className="text-lg font-bold text-primary">
+                                          {toPersianDigits(part.title)}
+                                        </p>
+                                        {part.audioUrl ? (
+                                          <div className="lesson-audio-card">
+                                            <p className="lesson-audio-title">
+                                              <span>صوت</span>
+                                              <Headphones className="sd-headphone" aria-hidden="true" />
+                                              <SoundWave />
+                                            </p>
+                                            <div className="lesson-action-row">
+                                              <a
+                                                className="lesson-download-action"
+                                                href={`${part.audioUrl}&download=1`}
+                                                download={`${partPlayerTitle}.mp3`}
+                                                rel="noopener noreferrer"
+                                              >
+                                                <span>دانلود صوت</span>
+                                                <Download aria-hidden="true" />
+                                              </a>
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  play({
+                                                    title: partPlayerTitle,
+                                                    url: part.audioUrl as string,
+                                                    description: "دین فطری",
+                                                    segmentMode: "full",
+                                                    navTarget: {
+                                                      sheetId: "akhlagh",
+                                                      accordionValue: "fitri-religion",
+                                                      itemDomId: itemId,
+                                                    },
+                                                  })
+                                                }
+                                                className="lesson-primary-action"
+                                              >
+                                                <span>پخش</span>
+                                                <Play aria-hidden="true" />
+                                              </button>
+                                            </div>
+                                          </div>
+                                        ) : null}
+                                        {part.pdfUrl ? (
+                                          <div className="sd-written" dir="rtl">
+                                            <p className="sd-written-title">مکتوب {part.title}</p>
+                                            <div className="sd-written-card">
+                                              <div className="flex flex-col justify-center gap-2 sm:flex-row">
+                                                <Button asChild size="sm" variant="outline">
+                                                  <a
+                                                    href={part.pdfUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                  >
+                                                    مشاهده
+                                                  </a>
+                                                </Button>
+                                                <Button asChild size="sm" className="text-card">
+                                                  <a
+                                                    href={`${part.pdfUrl}&download=1`}
+                                                    download={`${sessionTitle}-${part.title}.pdf`}
+                                                    rel="noopener noreferrer"
+                                                  >
+                                                    دانلود
+                                                  </a>
+                                                </Button>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        ) : null}
+                                        <MaktobatNotesButton
+                                          notes={partNotes}
+                                          label="ملاحظات"
+                                          onOpen={(nextNotes, trigger) => {
+                                            setDineFetriNotesTrigger(trigger);
+                                            setActiveDineFetriNotes(nextNotes);
+                                          }}
+                                        />
+                                      </section>
+                                    );
+                                  })}
+                                </div>
+                              ) : session.audioUrl ? (
                                 <div className="lesson-audio-card">
                                   <p className="lesson-audio-title">
                                     <span>صوت</span>
@@ -829,7 +961,7 @@ export const BenefitAkhlaq = () => {
                                 </div>
                               ) : null}
 
-                              {session.pdfUrl ? (
+                              {!hasParts && session.pdfUrl ? (
                                 <div className="sd-written" dir="rtl">
                                   <p className="sd-written-title">مکتوب جلسه</p>
                                   <div className="sd-written-card">

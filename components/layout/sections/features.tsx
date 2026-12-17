@@ -140,7 +140,7 @@ function latestTarget(
     return {
       sheetId: "akhlagh",
       accordionValue: "fitri-religion",
-      itemDomId: `audio-akhlagh-fitri-${item.id || order}`,
+      itemDomId: `audio-akhlagh-fitri-${order}`,
     };
   }
 

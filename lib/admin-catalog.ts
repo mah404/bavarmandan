@@ -82,6 +82,7 @@ const akhlaghKeys: Record<string, string> = {
 };
 const aghayedKeys: Record<string, string> = {
   "باورداشت": "bavardasht",
+  "دین فطری": "dine-fetri",
   "مع الصادقین": "maa-al-sadeghin",
   "کنکاش در عقاید": "konkash-dar-aghayed",
   "شیعه و میراث فاطمی": "shia-va-miras-fatemi",
