@@ -1,0 +1,12 @@
+
+warn - The class `data-[state=closed]:duration-[400ms]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=closed&rsqb;:duration-[400ms]` to silence this warning.
+
+warn - The class `data-[state=open]:duration-[500ms]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `data-&lsqb;state=open&rsqb;:duration-[500ms]` to silence this warning.
+
+warn - The class `duration-[400ms]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `duration-&lsqb;400ms&rsqb;` to silence this warning.
+
+warn - The class `ease-[cubic-bezier(0.45,0,0.2,1)]` is ambiguous and matches multiple utilities.
+warn - If this is content and not a class, replace it with `ease-&lsqb;cubic-bezier(0.45,0,0.2,1)&rsqb;` to silence this warning.

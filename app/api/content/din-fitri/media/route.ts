@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 export const dynamic = "force-dynamic";
 
 const REQUEST_TIMEOUT = 30_000;
-const MEDIA_PATH = /^\/api\/media\/[0-9a-f-]{36}\/(audio|text)$/i;
+const MEDIA_PATH = /^(?:\/api\/media\/[0-9a-f-]{36}\/(?:audio|text)|\/aghayed\/dine-fetri\/session\d+\/pdfs\/[^/]+\.pdf)$/i;
 const REQUEST_HEADERS = ["range", "if-range", "if-none-match", "if-modified-since"];
 const RESPONSE_HEADERS = [
   "content-type",
@@ -47,7 +47,8 @@ export async function GET(request: NextRequest) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  headers.set("accept", target.pathname.endsWith("/text") ? "application/pdf,*/*" : "audio/mpeg,*/*");
+  const isPdf = target.pathname.endsWith("/text") || target.pathname.endsWith(".pdf");
+  headers.set("accept", isPdf ? "application/pdf,*/*" : "audio/mpeg,*/*");
 
   try {
     const upstream = await fetch(target, {
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
       if (value) responseHeaders.set(name, value);
     }
     if (download && upstream.ok) {
-      const extension = target.pathname.endsWith("/text") ? "pdf" : "mp3";
+      const extension = isPdf ? "pdf" : "mp3";
       responseHeaders.set("Content-Disposition", `attachment; filename="din-fitri.${extension}"`);
     }
     responseHeaders.set("Cache-Control", "no-store");

@@ -803,6 +803,8 @@ export const BenefitAkhlaq = () => {
                         const sessionTitle = session.title || `جلسه ${persianOrdinal(session.number)}`;
                         const notes = dineFetriNotes(session.details ?? undefined);
                         const playerTitle = `${sessionTitle} - دین فطری`;
+                        const sessionPdfTitle =
+                          session.number === 2 ? `دین فطری – ${sessionTitle}` : sessionTitle;
                         const hasParts = session.parts.length > 0;
 
                         return (
@@ -961,9 +963,11 @@ export const BenefitAkhlaq = () => {
                                 </div>
                               ) : null}
 
-                              {!hasParts && session.pdfUrl ? (
+                              {session.pdfUrl ? (
                                 <div className="sd-written" dir="rtl">
-                                  <p className="sd-written-title">مکتوب جلسه</p>
+                                  <p className="sd-written-title">
+                                    {session.number === 2 ? sessionPdfTitle : "مکتوب جلسه"}
+                                  </p>
                                   <div className="sd-written-card">
                                     <div className="flex flex-col justify-center gap-2 sm:flex-row">
                                       <Button asChild size="sm" variant="outline">
@@ -971,6 +975,7 @@ export const BenefitAkhlaq = () => {
                                           href={session.pdfUrl}
                                           target="_blank"
                                           rel="noopener noreferrer"
+                                          title={sessionPdfTitle}
                                         >
                                           مشاهده
                                         </a>
@@ -978,7 +983,7 @@ export const BenefitAkhlaq = () => {
                                       <Button asChild size="sm" className="text-card">
                                         <a
                                           href={`${session.pdfUrl}&download=1`}
-                                          download={`${sessionTitle}.pdf`}
+                                          download={`${sessionPdfTitle}.pdf`}
                                           rel="noopener noreferrer"
                                         >
                                           دانلود

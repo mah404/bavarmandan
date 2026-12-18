@@ -1,0 +1,18 @@
+  ▲ Next.js 14.2.26
+  - Local:        http://localhost:3120
+  - Environments: .env.development.local, .env.local, .env
+
+ ✓ Starting...
+ ✓ Ready in 3.8s
+ ○ Compiling / ...
+ ✓ Compiled / in 8s (1882 modules)
+ GET / 200 in 2271ms
+ ✓ Compiled in 1971ms (913 modules)
+ GET / 200 in 332ms
+ ○ Compiling /api/content/din-fitri ...
+ ✓ Compiled /api/content/din-fitri in 752ms (997 modules)
+ GET /api/content/din-fitri 200 in 1064ms
+ ○ Compiling /api/content/din-fitri/media ...
+ ✓ Compiled /api/content/din-fitri/media in 622ms (999 modules)
+ GET /api/content/din-fitri/media?source=%2Faghayed%2Fdine-fetri%2Fsession2%2Fpdfs%2Fpart1.pdf 200 in 825ms
+ HEAD /api/content/din-fitri/media?source=%2Faghayed%2Fdine-fetri%2Fsession2%2Fpdfs%2Fpart1.pdf&download=1 200 in 362ms

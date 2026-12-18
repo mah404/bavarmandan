@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 const COURSE_ID = "8d9345cd-fd42-4837-a09a-9a1d334fa01f";
 const COURSE_TITLE = "دین فطری";
 const REQUEST_TIMEOUT = 15_000;
+const SESSION_TWO_PDF_SOURCE = "/aghayed/dine-fetri/session2/pdfs/part1.pdf";
 const KNOWN_SESSION_PARTS: Record<
   string,
   { sessionNumber: number; partNumber: number }
@@ -297,6 +298,9 @@ export async function GET() {
           pdfUrl: localMediaUrl(session.pdfUrl),
           details: partDetails,
         });
+        if (number === 2) {
+          logicalSession.pdfUrl = localMediaUrl(SESSION_TWO_PDF_SOURCE);
+        }
       }
 
       grouped.set(number, logicalSession);
