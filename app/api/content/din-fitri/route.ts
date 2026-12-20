@@ -5,7 +5,10 @@ export const dynamic = "force-dynamic";
 const COURSE_ID = "8d9345cd-fd42-4837-a09a-9a1d334fa01f";
 const COURSE_TITLE = "دین فطری";
 const REQUEST_TIMEOUT = 15_000;
-const SESSION_TWO_PDF_SOURCE = "/aghayed/dine-fetri/session2/pdfs/part1.pdf";
+const SESSION_TWO_PDF_FALLBACKS = [
+  "/aghayed/dine-fetri/session2/pdfs/part1.pdf",
+  "/aghayed/dine-fetri/session2/pdfs/part2.pdf",
+];
 const KNOWN_SESSION_PARTS: Record<
   string,
   { sessionNumber: number; partNumber: number }
@@ -84,6 +87,14 @@ type DetailSession = {
   considerations: TextSection | null;
   parts: DetailPart[];
 };
+type PublicPdf =
+  | string
+  | {
+      file?: string | null;
+      url?: string | null;
+      name?: string | null;
+      filename?: string | null;
+    };
 type PublicSession = {
   id?: string;
   title?: string;
@@ -92,6 +103,8 @@ type PublicSession = {
   order?: number;
   audioUrl?: string | null;
   pdfUrl?: string | null;
+  pdf?: PublicPdf | null;
+  pdfs?: PublicPdf[] | null;
 };
 type PublicCourse = { id?: string; title?: string; sessions?: PublicSession[] };
 
@@ -148,6 +161,42 @@ function sessionTitle(number: number) {
 
 function partTitle(number: number) {
   return `قسمت ${PERSIAN_ORDINALS[number] ?? number}`;
+}
+
+function pdfValues(pdf: PublicPdf | null | undefined) {
+  if (typeof pdf === "string") return [pdf];
+  if (!pdf || typeof pdf !== "object") return [];
+  return [pdf.url, pdf.file, pdf.name, pdf.filename].map(text).filter(Boolean);
+}
+
+function pdfFileName(value: string) {
+  try {
+    return decodeURIComponent(value).split(/[?#]/, 1)[0].split("/").pop()?.toLowerCase() ?? "";
+  } catch {
+    return value.split(/[?#]/, 1)[0].split("/").pop()?.toLowerCase() ?? "";
+  }
+}
+
+function firstPdfSource(pdfs: PublicPdf[] | null | undefined) {
+  for (const pdf of pdfs ?? []) {
+    const values = pdfValues(pdf);
+    const source = values.find((value) => /^(?:https?:\/\/|\/)/i.test(value));
+    if (source) return source;
+  }
+  return null;
+}
+
+function getPdfForPart(pdfs: PublicPdf[] | null | undefined, partNumber: number) {
+  if (!Array.isArray(pdfs)) return null;
+  const expected = `part${partNumber}.pdf`;
+
+  for (const pdf of pdfs) {
+    const values = pdfValues(pdf);
+    if (!values.some((value) => pdfFileName(value) === expected)) continue;
+    return values.find((value) => /^(?:https?:\/\/|\/)/i.test(value)) ?? values[0] ?? null;
+  }
+
+  return null;
 }
 
 function textSection(value: unknown): TextSection | null {
@@ -281,6 +330,23 @@ export async function GET() {
       };
 
       if (position.partNumber) {
+        const groupedPdfs = publishedSessions
+          .filter(
+            (candidate, candidateIndex) =>
+              sessionPosition(candidate, candidateIndex + 1).sessionNumber === number
+          )
+          .flatMap((candidate) => candidate.pdfs ?? []);
+        const ownPdf =
+          firstPdfSource(session.pdf ? [session.pdf] : []) ??
+          session.pdfUrl ??
+          getPdfForPart(session.pdfs, position.partNumber) ??
+          firstPdfSource(session.pdfs);
+        const partPdfSource =
+          ownPdf ??
+          getPdfForPart(groupedPdfs, position.partNumber) ??
+          (number === 2
+            ? getPdfForPart(SESSION_TWO_PDF_FALLBACKS, position.partNumber)
+            : null);
         const sessionDetails = detailsByNumber.get(normalizeSessionNumber(number)) ?? null;
         const partDetails =
           sessionDetails?.parts.find((part) => part.mediaSessionId === session.id) ??
@@ -295,12 +361,9 @@ export async function GET() {
           title: partTitle(position.partNumber),
           number: position.partNumber,
           audioUrl: localMediaUrl(session.audioUrl),
-          pdfUrl: localMediaUrl(session.pdfUrl),
+          pdfUrl: localMediaUrl(partPdfSource),
           details: partDetails,
         });
-        if (number === 2) {
-          logicalSession.pdfUrl = localMediaUrl(SESSION_TWO_PDF_SOURCE);
-        }
       }
 
       grouped.set(number, logicalSession);
