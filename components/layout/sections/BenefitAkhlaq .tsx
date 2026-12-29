@@ -889,14 +889,14 @@ export const BenefitAkhlaq = () => {
                                             </p>
                                             <div className="sd-written-card">
                                               <div className="flex justify-center gap-2 text-center">
-                                                <Button
-                                                  size="sm"
-                                                  variant="outline"
-                                                  onClick={() =>
-                                                    window.open(toPdfViewUrl(part.pdfUrl as string), "_blank")
-                                                  }
-                                                >
-                                                  مشاهده
+                                                <Button asChild size="sm" variant="outline">
+                                                  <a
+                                                    href={part.pdfUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                  >
+                                                    مشاهده
+                                                  </a>
                                                 </Button>
                                                 <a
                                                   href={part.pdfUrl}

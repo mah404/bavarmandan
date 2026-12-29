@@ -8,6 +8,7 @@ const REQUEST_TIMEOUT = 15_000;
 const SESSION_TWO_PDF_FALLBACKS = [
   "/aghayed/dine-fetri/session2/pdfs/part1.pdf",
   "/aghayed/dine-fetri/session2/pdfs/part2.pdf",
+  "/aghayed/dine-fetri/session2/pdfs/part3.pdf",
 ];
 const KNOWN_SESSION_PARTS: Record<
   string,
